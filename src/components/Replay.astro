@@ -1,0 +1,136 @@
+---
+// Step-through replays of real sessions on this site, shortened. Without JavaScript every step is visible.
+// The visitor plays the human in the loop: nothing "ships" until they approve.
+type Step = { who: 'adam' | 'claude' | 'check' | 'gate' | 'ship'; text: string; out?: string; fail?: boolean };
+const sessions: { id: string; title: string; steps: Step[] }[] = [
+  {
+    id: 'flicker', title: 'The dark mode flicker',
+    steps: [
+      { who: 'adam', text: 'Why does going from light to dark have a small flicker?' },
+      { who: 'claude', text: 'My guess is the animation drops its last frame. Guessing isn’t enough, so I’ll record the switch frame by frame and measure each frame’s brightness.' },
+      { who: 'check', text: 'Frame recording:', out: 'corner brightness: 211 211 203 162 64 32 32 … 211 32\nFLASH: a light frame after going dark', fail: true },
+      { who: 'claude', text: 'Confirmed. When the animation ends, the old light page snaps back for one frame before it’s removed. One setting holds the last frame.', out: "const options = { duration: 700, easing, fill: 'forwards' };" },
+      { who: 'check', text: 'Same recording, with and without the fix:', out: 'without the fix: FLASH 3 of 3 runs\nwith the fix:    no flash, once dark stays dark, 3 of 3 runs' },
+      { who: 'gate', text: 'Deploy to adamidris.pages.dev and push to GitHub?' },
+      { who: 'ship', text: 'Deployed and pushed. The commit credits the agent that helped.' },
+    ],
+  },
+  {
+    id: 'privacy', title: 'Screenshots, safely',
+    steps: [
+      { who: 'adam', text: 'Add a lot more screenshots to the DriveBoard case study. Make sure none of my private information shows.' },
+      { who: 'claude', text: 'The DriveBoard repo has 62 captures. I’ll check every one before choosing any.' },
+      { who: 'check', text: 'Privacy pass:', out: 'OUT   6 map screens: a street address near home\nOUT   4 crash dialogs\nCROP  phone status bars: notification icons\nOK    songs, prayer times for the zone, weather, clock', fail: true },
+      { who: 'claude', text: 'Adding 7 screens, captioned with only what’s visible, in two groups: car screen and phone.' },
+      { who: 'check', text: 'Build checks:', out: 'verify: every page and image loads, privacy patterns clean\ngallery: 10 of 10 images loaded\nbrowser: 9 of 9 screen sizes passed' },
+      { who: 'gate', text: 'Deploy and push the updated case study?' },
+      { who: 'ship', text: 'Live, with nothing private in it.' },
+    ],
+  },
+  {
+    id: 'caught', title: 'A check that caught a second bug',
+    steps: [
+      { who: 'adam', text: 'The footer line on the contents page is running into the text. Can you fix it?' },
+      { who: 'claude', text: 'I measured the page at 19 laptop sizes. At 1280×800 there’s only 6px left, because the new heading wraps to three or four lines. I’ll set it as two short lines and add 1280×800 and 1536×864 to the checks.' },
+      { who: 'check', text: 'Browser checks with the two new sizes:', out: '1280x800 passed\nAssertionError: 1536x864 spread 9: content fits the page', fail: true },
+      { who: 'claude', text: 'The new size found a different bug: the About page overflows at 1536×864, a 1920 screen at 125% scaling. It sits just above the 860px cutoff for the compact layout, so I’ll raise the cutoff to 880px.' },
+      { who: 'check', text: 'Browser checks again:', out: '320x640 … 1536x864: 9 of 9 passed\nreduced motion: passed\nno JavaScript: passed' },
+      { who: 'gate', text: 'Ship both fixes?' },
+      { who: 'ship', text: 'Shipped. Both sizes now run on every change, so the bug can’t come back quietly.' },
+    ],
+  },
+];
+const names = { adam: 'Adam', claude: 'Claude', check: 'Checks', gate: 'Your call', ship: 'Shipped' };
+---
+<section class="replay" aria-labelledby="replay-title">
+  <h2 id="replay-title">Try it: replay a real session</h2>
+  <p>These are real sessions from building this site, shortened. Step through one. At the end, you’re me: nothing ships until you say so.</p>
+  <div class="replay-tabs" role="tablist" aria-label="Sessions">
+    {sessions.map((s, i) => <button type="button" role="tab" id={`tab-${s.id}`} aria-controls={`replay-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'}>{s.title}</button>)}
+  </div>
+  {sessions.map((s, i) => (
+    <div class="replay-panel" id={`replay-${s.id}`} role="tabpanel" aria-labelledby={`tab-${s.id}`}>
+      <h3 class="replay-plain-title">{s.title}</h3>
+      <ol class="replay-log" aria-live="polite">
+        {s.steps.map(step => (
+          <li class:list={['replay-step', `is-${step.who}`, { 'is-fail': step.fail }]}>
+            <span class="replay-who">{names[step.who]}</span>
+            <div class="replay-body">
+              <p>{step.text}</p>
+              {step.out && <pre>{step.out}</pre>}
+              {step.who === 'gate' && (
+                <p class="replay-gate">
+                  <button type="button" class="button-link replay-approve">Ship it</button>
+                  <button type="button" class="text-link replay-hold">Not yet</button>
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="replay-controls">
+        <button type="button" class="button-link replay-next">Next step <span aria-hidden="true">→</span></button>
+        <button type="button" class="text-link replay-restart">Start over</button>
+      </p>
+    </div>
+  ))}
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.replay').forEach(replay => {
+    replay.classList.add('is-live');
+    const tabs = [...replay.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...replay.querySelectorAll<HTMLElement>('.replay-panel')];
+
+    panels.forEach(panel => {
+      const steps = [...panel.querySelectorAll<HTMLElement>('.replay-step')];
+      const next = panel.querySelector<HTMLButtonElement>('.replay-next')!;
+      const gate = steps.findIndex(s => s.classList.contains('is-gate'));
+      let shown = 0;
+      const render = () => {
+        steps.forEach((s, i) => { s.hidden = i >= shown; });
+        // At the gate the visitor decides; Next waits for them.
+        const atGate = shown === gate + 1 && !panel.dataset.approved;
+        next.hidden = shown >= steps.length || atGate;
+      };
+      const reset = () => {
+        shown = 1;
+        delete panel.dataset.approved;
+        panel.querySelector('.replay-held')?.remove();
+        panel.querySelectorAll<HTMLButtonElement>('.replay-gate button').forEach(b => { b.disabled = false; });
+        render();
+      };
+      next.addEventListener('click', () => { shown++; render(); });
+      panel.querySelector('.replay-restart')!.addEventListener('click', reset);
+      panel.querySelector('.replay-approve')?.addEventListener('click', () => {
+        panel.dataset.approved = 'yes';
+        panel.querySelector('.replay-held')?.remove();
+        panel.querySelectorAll<HTMLButtonElement>('.replay-gate button').forEach(b => { b.disabled = true; });
+        shown = steps.length;
+        render();
+      });
+      panel.querySelector('.replay-hold')?.addEventListener('click', event => {
+        if (panel.querySelector('.replay-held')) return;
+        const note = Object.assign(document.createElement('p'), { className: 'replay-held', textContent: 'Nothing ships. The agent waits until you say yes.' });
+        (event.currentTarget as HTMLElement).closest('.replay-gate')!.after(note);
+      });
+      reset();
+    });
+
+    const select = (tab: HTMLButtonElement) => {
+      tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+      panels.forEach(p => { p.hidden = p.id !== tab.getAttribute('aria-controls'); });
+    };
+    select(tabs[0]);
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', event => {
+        const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        const target = tabs[(i + step + tabs.length) % tabs.length];
+        target.focus();
+        select(target);
+      });
+    });
+  });
+</script>

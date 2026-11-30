@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { projects } from '../src/data/projects.js';
 
 // Read-only source checks; set VERIFY_URL to also check every route and local asset over HTTP.
-const routes = ['/', ...projects.map(p => `/work/${p.slug}/`)];
+const routes = ['/', '/how-i-work/', ...projects.map(p => `/work/${p.slug}/`)];
 assert.equal(new Set(projects.map(p => p.slug)).size, projects.length, 'Unique case studies');
 assert.ok(projects.length >= 6, 'At least six case studies');
 for (const project of projects) {

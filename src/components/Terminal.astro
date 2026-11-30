@@ -64,6 +64,7 @@ const data = {
       '  ls, ls projects     what is in here',
       '  open <project>      read a case study (try: open bokkeh)',
       '  cat about.md        the short version of me',
+      '  cat workflow.md     how I work with AI agents',
       '  git log             my journey, as commits',
       '  docker ps           projects, as running containers',
       '  neofetch            system info, sort of',
@@ -72,7 +73,7 @@ const data = {
     ].join('\n')),
     ls: ([dir]) => dir?.startsWith('projects')
       ? print(...projects.map((p: any) => [`${pad(p.slug + '/', 22)}${p.name}`]))
-      : say('projects/   about.md   journey.log   resume.pdf'),
+      : say('projects/   about.md   workflow.md   journey.log   resume.pdf'),
     open: ([slug]) => {
       const p = projects.find((p: any) => p.slug === slug?.replace(/^projects\//, '').replace(/\/$/, ''));
       if (p) return go(`/work/${p.slug}/`, p.name);
@@ -87,6 +88,14 @@ const data = {
         'Side projects: Bokkeh, MomenLoka, DriveBoard, Little Things.',
         'Levelling up in: DevOps and AI agents for real companies.',
       ].join('\n'));
+      if (file === 'workflow.md') return print(
+        ['# How I work with AI agents'],
+        ['1. Plan     Claude reads the code and writes the plan'],
+        ['2. Build    Codex implements the finished plan'],
+        ['3. Check    project checks run before anything ships'],
+        ['4. Review   Claude reviews the diff, then I read it'],
+        ['5. Ship     only when I say so'],
+        ['Full page, with replays of real sessions: ', { text: '/how-i-work/', href: '/how-i-work/' }]);
       if (file === 'journey.log') return commands['git']!(['log']);
       if (file === 'resume.pdf') return say('That is a PDF. Your terminal is not ready for that. Try: resume');
       say(file ? `cat: ${file}: No such file. Try ls.` : 'usage: cat <file>');
@@ -133,7 +142,7 @@ const data = {
     exit: () => dialog.close(),
     clear: () => out.replaceChildren(),
   };
-  const words = [...Object.keys(commands), 'projects', 'about.md', 'journey.log', 'hire-me', 'log', 'ps', 'dark', 'light', ...projects.map((p: any) => p.slug)];
+  const words = [...Object.keys(commands), 'projects', 'about.md', 'workflow.md', 'journey.log', 'hire-me', 'log', 'ps', 'dark', 'light', ...projects.map((p: any) => p.slug)];
 
   form.addEventListener('submit', event => {
     event.preventDefault();

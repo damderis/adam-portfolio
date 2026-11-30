@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import FlowDiagram from '../components/FlowDiagram.astro';
+import Replay from '../components/Replay.astro';
+
+const loop = [
+  { title: 'Plan', note: 'Claude reads the code and writes the plan: files to touch, the change, how to check it.' },
+  { title: 'Build', note: 'Codex implements the finished plan. Tiny edits I just make myself.' },
+  { title: 'Check', note: 'Each project carries its own checks, and they run before anything ships.' },
+  { title: 'Review', note: 'Claude reviews the diff, and I read it before saying yes.' },
+  { title: 'Ship', note: 'Only when I say so. Commits name the agents that helped.' },
+];
+const glance = [
+  ['The problem', 'Agents are fast, and sometimes confidently wrong. Speed only helps if someone catches the wrong parts before they ship.'],
+  ['My part', 'I set up the roles, rules and checks, decide between options, and review everything before it goes out.'],
+  ['The hard part', 'Making checking cheap enough that it happens every single time, not only when something already looks off.'],
+];
+const credits = [
+  ['pstack', 'https://github.com/backnotprop/pstack', 'backnotprop', 'engineering principles like "fix root causes" and "prove it works", plus writing rules that strip out AI-sounding filler'],
+  ['ponytail', 'https://github.com/dietrichgebert/ponytail', 'dietrichgebert', 'pushes every change toward the simplest thing that works'],
+  ['agent-skills', 'https://github.com/addyosmani/agent-skills', 'addyosmani', 'spec, plan, review and ship workflows'],
+  ['Codex plugin for Claude Code', 'https://github.com/openai/codex-plugin-cc', 'OpenAI', 'hands a finished plan from Claude Code to Codex'],
+  ['ui-ux-pro-max', 'https://github.com/nextlevelbuilder/ui-ux-pro-max-skill', 'nextlevelbuilder', 'interface and UX guidance'],
+  ['impeccable', 'https://github.com/pbakaus/impeccable', 'pbakaus', 'design critique and polish passes'],
+  ['taste-skill', 'https://github.com/Leonxlnx/taste-skill', 'Leonxlnx', 'visual taste for frontend work'],
+  ['Cloudflare skills', 'https://github.com/cloudflare/skills', 'Cloudflare', 'deploying to Cloudflare'],
+];
+---
+<Base title="How I work with AI agents — Adam Idris" description="How Adam Idris works with AI coding agents: who does what, the rules, the checks that run before anything ships, and the open-source setup it is built on.">
+  <article class="case">
+    <div class="wrap">
+      <a class="back-link" href="/#about"><span aria-hidden="true">←</span> Back to the workbook</a>
+      <header class="case-header">
+        <p class="eyebrow">How I work</p>
+        <span class="stamp case-stamp" data-stamp="live">In daily use</span>
+        <h1>How I work with AI agents</h1>
+        <p class="case-deck">Agents write a lot of my code. I decide what gets built, check what comes back, and own what ships.</p>
+        <dl class="case-meta">
+          <div><dt>Used for</dt><dd>My day job, freelance work and side projects</dd></div>
+          <div><dt>Built on</dt><dd>Claude Code · Codex · open-source skills</dd></div>
+          <div><dt>Proof</dt><dd><a class="text-link" href="https://github.com/damderis/adam-portfolio" target="_blank" rel="noopener noreferrer">This site's repo <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></dd></div>
+        </dl>
+      </header>
+
+      <section class="glance" aria-label="At a glance">
+        {glance.map(([label, text]) => <div><h2 class="label">{label}</h2><p>{text}</p></div>)}
+      </section>
+
+      <div class="case-flow"><FlowDiagram steps={loop} /></div>
+
+      <div class="case-body">
+        <aside class="margin-notes" aria-labelledby="notes-title">
+          <h2 class="label" id="notes-title">Key decisions</h2>
+          <ul>
+            <li>Plans before code</li>
+            <li>Checks ship with the work</li>
+            <li>Nothing goes out without me</li>
+          </ul>
+        </aside>
+        <div class="case-content">
+          <h2>Who does what</h2>
+          <ul>
+            <li><strong>Claude plans, designs and reviews.</strong> It reads the code, writes the plan and reviews what comes back.</li>
+            <li><strong>Codex builds.</strong> It gets a finished plan: which files, what to change, how to check it. Never an open design question. When Codex hits its usage limit, Claude builds instead, which is how most of this site got made.</li>
+            <li><strong>A second model argues.</strong> For architecture choices I get an independent read from a different model before deciding.</li>
+            <li><strong>Cheaper models do the reading.</strong> Research and summaries run on a smaller model. Reviews and code decisions stay on the strongest one.</li>
+            <li><strong>I decide.</strong> I pick between options, approve anything that leaves my machine, and own the result.</li>
+          </ul>
+
+          <h2>The rules I wrote</h2>
+          <ul>
+            <li>Nothing is committed, pushed, deployed or published unless I say so.</li>
+            <li>Anything outward-facing gets confirmed first, every time. A yes for one thing doesn't carry over to the next.</li>
+            <li>Private details stay out of requests to outside services: names, emails, company hosts.</li>
+            <li>Bugs get fixed at the root, in the shared code every caller goes through, not patched where the ticket happens to point.</li>
+            <li>Results get reported as they are. A failing test comes with its output, and anything that wasn't checked is called out as not checked.</li>
+            <li>The agent keeps notes between sessions: my preferences, my corrections and where each project stands, each with the reason behind it. I don't explain the same thing twice.</li>
+          </ul>
+
+          <h2>Checks that ship with the work</h2>
+          <p>Every project carries checks that run before anything goes out. On this site there are two:</p>
+          <ul>
+            <li><code>verify</code> confirms every case study has its required fields, scans the text for internal hosts, company names and amounts that must never be published, and requests every page and image to make sure each one loads.</li>
+            <li><code>check:browser</code> opens the site in Chromium at nine screen sizes, from a 320px phone to a 1536px laptop. It fails on sideways scrolling, text that spills off a page, images that didn't load and text under 12px, then runs again with reduced motion and with JavaScript off.</li>
+          </ul>
+          <p>If either one fails, nothing ships.</p>
+
+          <h2>Built on other people's work</h2>
+          <p>I didn't write this setup from scratch, and I'd be suspicious of anyone who says they did. These are the open-source pieces I use, picked and tuned for how I work:</p>
+          <ul>
+            {credits.map(([name, href, by, what]) => (
+              <li><a class="text-link" href={href} target="_blank" rel="noopener noreferrer">{name}<span class="sr-only"> (opens in a new tab)</span></a> by {by}: {what}.</li>
+            ))}
+          </ul>
+          <p>What's mine is the wiring: the split of roles, the rules above, the notes the agent keeps, and the checks each project carries.</p>
+
+          <Replay />
+
+          <h2>Working with me</h2>
+          <p>Here's what you'd get from day one:</p>
+          <ul>
+            <li>A short plan before any code, so you can say no early.</li>
+            <li>Small changes you can actually review, each with its checks.</li>
+            <li>Honest status: what's done, what's verified and what isn't.</li>
+            <li>No surprise pushes, deploys or messages sent in your name.</li>
+            <li>Your code and data stay inside the tools your company has approved.</li>
+          </ul>
+          <p>This site was built exactly this way. The code, the checks and the commit history, with the agents credited in each commit, are on <a class="text-link" href="https://github.com/damderis/adam-portfolio" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+        </div>
+      </div>
+
+      <nav class="next-project" aria-label="More">
+        <a href="/#about"><span class="label">Back</span><span class="next-name"><span aria-hidden="true">←</span> About me</span></a>
+        <a href="/work/winwin/"><span class="label">Next</span><span class="next-name">More from WinWin <span aria-hidden="true">→</span></span></a>
+      </nav>
+    </div>
+  </article>
+</Base>

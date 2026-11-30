@@ -633,3 +633,37 @@ button { font: inherit; color: inherit; }
   .project-notes .note-phone { display: block; margin-top: 12px; transform: rotate(-1.5deg); transform-origin: left; }
   .project-art .stamp, .project-art .annotation { display: none; }
 }
+
+/* Lists inside case studies and the How I work page. */
+.case-content :is(ul, ol) { margin: 0 0 22px; padding-left: 22px; font-size: 17px; line-height: 1.7; color: var(--text-2); }
+.case-content li + li { margin-top: 10px; }
+.case-content code { padding: 1px 5px; border-radius: 4px; background: var(--paper-edge); font: 15px ui-monospace, Consolas, monospace; }
+
+/* Session replay on the How I work page. Without JavaScript every step shows, with each session's title. */
+.replay { margin: 44px 0; }
+.replay-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 16px; }
+.replay-tabs button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 15px var(--body); cursor: pointer; }
+.replay-tabs button[aria-selected="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.replay-plain-title { margin: 24px 0 12px; font-size: 22px; }
+.replay.is-live .replay-plain-title, .replay:not(.is-live) .replay-tabs, .replay:not(.is-live) .replay-controls, .replay:not(.is-live) .replay-gate { display: none; }
+.case-content .replay-log { display: grid; gap: 14px; margin: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--flow-bg); list-style: none; }
+.case-content .replay-step { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: start; margin: 0; animation: step-in .35s ease-out; }
+@keyframes step-in { from { opacity: 0; transform: translateY(6px); } }
+.replay-who { font: 600 12px/1.9 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.is-claude .replay-who { color: var(--blue); }
+.is-check .replay-who, .is-ship .replay-who { color: var(--green); }
+.is-check.is-fail .replay-who { color: var(--stamp); }
+.is-gate .replay-who { color: var(--amber); }
+.case-content .replay-body p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink); }
+.replay-body pre { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: #0f1513; color: #cfe8d8; font: 13px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.is-fail pre { box-shadow: inset 3px 0 0 #e0605a; }
+.case-content .replay-gate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 10px; }
+.case-content .replay-held { margin-top: 8px; font: 500 22px/1.2 var(--hand); color: var(--amber); }
+.case-content .replay-controls { display: flex; align-items: center; gap: 18px; margin: 14px 0 0; }
+.replay .button-link { background: var(--ink); color: var(--paper); font: 15px var(--body); cursor: pointer; }
+.replay .button-link:disabled { opacity: .5; cursor: default; }
+.replay button.text-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 15px var(--body); text-decoration: underline; cursor: pointer; }
+@media (max-width: 520px) { .case-content .replay-step { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* Two links under the About notes, stacked. */
+.about-links { display: flex; flex-wrap: wrap; gap: 0 22px; }

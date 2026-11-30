@@ -15,6 +15,7 @@ I'm a full-stack developer in Johor, Malaysia. I build ERP systems at WinWin Foo
 - **Desktop layout (1001px and wider).** The site is a book with 3D page turns. It opens from a cover, has fore-edge tabs, Previous/Next controls and arrow keys, and ends with a back cover holding a timeline. Each spread updates the URL, so Back works and any spread can be deep-linked.
 - **Phones, tablets and no JavaScript.** One scrolling page with a sticky header and a floating contents menu. On phones, a pull-out drawer on the right edge shows each project's phone UI (swipeable for apps with several screens).
 - **25 case studies.** 8 main projects, plus 17 ERP systems under [More from WinWin](https://adamidris.pages.dev/work/winwin/). Employer work is described in words and flow diagrams only. No internal screens, names, hosts or amounts.
+- **[How I work with AI agents](https://adamidris.pages.dev/how-i-work/).** This page covers the plan → build → check → review → ship loop, the rules, the checks, and the open-source setup it's built on. Visitors can step through replays of three real sessions from building this site and decide whether each one ships.
 - **Playful extras.** These include:
   - rubber stamps, tape and handwritten scribbles on the project pages
   - a terminal easter egg: press <kbd>`</kbd> or click `>_`, then try `help`, `git log`, `docker ps` or `sudo hire-me`
