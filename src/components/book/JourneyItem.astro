@@ -1,0 +1,16 @@
+---
+// One entry of the back-cover timeline; also an experience or education alcove's panel.
+const { entry: j } = Astro.props;
+const logos = import.meta.glob('../../assets/logos/*.png', { eager: true, import: 'default' });
+const logo = name => logos[`../../assets/logos/${name}.png`];
+---
+<li class:list={[{ future: j.future }]}>
+  <span class="tl-when">{j.when}</span>
+  <div class="tl-head">
+    {j.logos?.map(name => <img class="tl-logo" src={logo(name).src} width="34" height="34" alt="" loading="lazy" />)}
+    {j.monogram && <span class="tl-logo tl-monogram" aria-hidden="true">{j.monogram}</span>}
+    <p class="tl-what">{j.what}</p>
+  </div>
+  <p class="tl-where">{j.where}</p>
+  {j.note && <p class="tl-note">{j.note}</p>}
+</li>

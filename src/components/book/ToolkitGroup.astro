@@ -1,0 +1,13 @@
+---
+// One toolkit group: skills items are [label, icon] (brand colour from icon-colors.json),
+// strengths items are [label, icon, colour].
+import Icon from '../Icon.astro';
+import iconColors from '../../data/icon-colors.json';
+const { group } = Astro.props;
+---
+<div class="toolkit-group">
+  <p class="toolkit-area">{group.area}</p>
+  <ul class="chips">
+    {group.items.map(([label, icon, color]) => <li class="chip"><Icon name={icon} label={label} color={color ?? iconColors[icon ?? label]} />{label}</li>)}
+  </ul>
+</div>

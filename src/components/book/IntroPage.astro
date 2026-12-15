@@ -1,0 +1,19 @@
+---
+// The book's intro page. On the homepage its heading is the page h1; in a rooms panel it is an h2.
+import Icon from '../Icon.astro';
+import StackChips from '../StackChips.astro';
+const { heading = 'h1' } = Astro.props;
+const Heading = heading;
+---
+<div class="paper intro-leaf">
+  <p class="eyebrow">Full-stack dev · Johor, Malaysia</p>
+  <Heading id={heading === 'h1' ? 'intro-title' : undefined} tabindex="-1">Hi, I’m Adam.<br /><em>I build things.</em></Heading>
+  <p class="lede">By day I build ERP systems for a food manufacturer. On the side I run my own products and tinker with Android.</p>
+  <p class="annotation">factory floors, wedding invites, my car. yes, really.</p>
+  <dl class="facts">
+    <div data-group="own"><dt><Icon name="bi-rocket-takeoff" />Building</dt><dd>Bokkeh and MomenLoka. Both mine.</dd></div>
+    <div data-group="erp"><dt><Icon name="bi-briefcase" />Day job</dt><dd>Delivery and production systems at WinWin Food Industries</dd></div>
+    <div><dt><Icon name="bi-tools" />Toolkit</dt><dd><StackChips stack="TypeScript · Vue · Python · Frappe / ERPNext · Convex · Android" /></dd></div>
+  </dl>
+  <span class="folio">Adam Idris · Selected work</span>
+</div>

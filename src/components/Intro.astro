@@ -1,0 +1,137 @@
+---
+import StageTools from './StageTools.astro';
+---
+<section id="intro" aria-label="Welcome">
+  <a class="wordmark" href="/">Adam Idris<span aria-hidden="true">.</span></a>
+  <div class="tools"><StageTools /></div>
+  <canvas tabindex="0" aria-label="Drag or use the arrow keys to spin Adam horizontally or tilt the view vertically"></canvas>
+  <p class="hint" aria-hidden="true">Drag to spin me around</p>
+  <div class="welcome">
+    <p class="name">Adam Idris</p>
+    <p class="role">Full-stack developer · Johor, Malaysia</p>
+    <div class="choices">
+      <button class="button-link" data-go="rooms" disabled>Enter the rooms</button>
+      <button class="button-link" data-go="book" disabled>Read the book</button>
+    </div>
+    <a href="/?no-intro" class="skip">Skip intro</a>
+  </div>
+</section>
+
+<style>
+  #intro { display: none; }
+  :global(html[data-intro="on"]) { overflow: hidden; }
+  :global(html[data-intro="on"] .book-sheet) { transition: none; }
+  :global(html[data-intro="on"]) #intro {
+    display: grid;
+    position: fixed;
+    inset: 0;
+    isolation: isolate;
+    z-index: 110;
+    background: var(--paper);
+    grid-template-rows: minmax(0, 1fr) auto;
+    text-align: center;
+  }
+  .wordmark { position: absolute; top: 16px; left: var(--gutter); z-index: 1; }
+  .tools { position: absolute; top: 16px; right: var(--gutter); z-index: 1; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  canvas:focus-visible { outline-offset: -4px; }
+  .hint {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -100%);
+    font: 500 clamp(18px, 2.6vh, 25px)/1.25 var(--hand);
+    color: var(--blue);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+  }
+  #intro[data-ready] .hint { animation: hint 4.5s both; }
+  @keyframes hint { 0%, 78% { opacity: 1; } 100% { opacity: 0; } }
+  .welcome { position: relative; grid-row: 2; padding: 0 12px max(16px, 4dvh, env(safe-area-inset-bottom)); }
+  .name { font: clamp(42px, 7.4dvh, 84px)/1.04 var(--display); letter-spacing: -.045em; }
+  .role { margin: 8px 0 clamp(16px, 2.9dvh, 32px); color: var(--muted); font-size: clamp(14px, 2dvh, 19px); }
+  .choices { display: flex; justify-content: center; gap: 12px; }
+  button { justify-content: center; min-width: 176px; padding: 12px 24px; background: transparent; cursor: pointer; }
+  [data-go="book"] { background: var(--ink); color: var(--paper); }
+  [data-go="book"]:hover { background: var(--blue); border-color: var(--blue); }
+  .skip { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--muted); font-size: 14px; }
+  #intro[data-moving] :is(.hint, .welcome, .wordmark, .tools) { pointer-events: none; opacity: 0; animation: none; transition: opacity .2s; }
+  #intro[data-moving] canvas { cursor: default; }
+  @media (max-width: 600px) {
+    .wordmark, .tools { top: 8px; }
+    .choices { flex-direction: column; align-items: center; gap: 9px; }
+    button { width: min(270px, 100%); }
+    .name { font-size: clamp(38px, 6.6dvh, 58px); }
+    .role { font-size: clamp(13px, 3.9vw, 16px); }
+  }
+  @media (max-height: 600px) {
+    .welcome { padding-bottom: 2px; }
+    .name { font-size: 31px; }
+    .role { margin: 1px 0 8px; font-size: 13px; }
+    .skip { margin: 0; min-height: 32px; }
+    button { padding: 6px 12px; min-width: 140px; }
+    .wordmark { top: 3px; font-size: 19px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #intro[data-ready] .hint { animation: none; opacity: 1; }
+    #intro[data-moving] .hint { opacity: 0; }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const overlay = document.querySelector<HTMLElement>('#intro')!;
+  if (root.dataset.intro === 'on') start();
+  else overlay.remove();
+
+  async function start() {
+    const canvas = overlay.querySelector('canvas')!;
+    const background = document.querySelectorAll<HTMLElement>('.workbook, .site-header, .site-footer, .skip-link');
+    const events = new AbortController();
+    const { signal } = events;
+    let dispose: (() => void) | undefined;
+    let skipping = false;
+
+    function dismiss(focus = true) {
+      events.abort();
+      dispose?.();
+      overlay.remove();
+      delete root.dataset.intro;
+      for (const element of background) element.inert = false;
+      if (focus) document.dispatchEvent(new Event('intro-done'));
+    }
+    async function skip() {
+      if (skipping) return;
+      skipping = true;
+      overlay.inert = true;
+      dispose?.();
+      dispose = undefined;
+      const url = new URL(location.href);
+      if (!url.searchParams.has('no-intro')) url.search += (url.search ? '&' : '') + 'no-intro';
+      history.replaceState(history.state, '', url);
+      await overlay.animate([{ opacity: getComputedStyle(overlay).opacity }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished;
+      dismiss();
+    }
+
+    try {
+      const context = canvas.getContext('webgl2', { antialias: devicePixelRatio === 1, alpha: true });
+      if (!context) return dismiss(false);
+      for (const element of background) element.inert = true;
+      overlay.querySelector('.skip')!.addEventListener('click', e => {
+        e.preventDefault();
+        skip();
+      }, { signal });
+      document.addEventListener('keydown', e => {
+        // Keep the underlying terminal shortcut and page turns out of the welcome screen.
+        if (e.key === '`' || e.key === 'Escape') e.stopImmediatePropagation();
+        if (e.key === 'Escape') skip();
+      }, { capture: true, signal });
+      const { mount } = await import('../scripts/intro/scene');
+      if (skipping) return;
+      dispose = mount(overlay, canvas, context, dismiss, signal);
+    } catch {
+      dismiss(false);
+    }
+  }
+</script>

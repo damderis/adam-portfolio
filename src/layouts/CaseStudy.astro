@@ -3,7 +3,10 @@ import { getImage } from 'astro:assets';
 import Base from './Base.astro';
 import FlowDiagram from '../components/FlowDiagram.astro';
 import Gallery from '../components/Gallery.astro';
-import { projects } from '../data/projects.js';
+import Glance from '../components/Glance.astro';
+import Icon from '../components/Icon.astro';
+import StackChips from '../components/StackChips.astro';
+import { projects, groupOf } from '../data/projects.js';
 import { shotsFor } from '../data/images.js';
 const { frontmatter } = Astro.props;
 const i = projects.findIndex(p => p.slug === frontmatter.slug);
@@ -33,7 +36,7 @@ const tallShots = gallery.map((g, i) => [g, captions[i]]).filter(([g]) => tall(g
 const mixed = wideShots.length > 0 && tallShots.length > 0;
 ---
 <Base title={`${project.name} — Adam Idris`} description={project.detail}>
-  <article class="case">
+  <article class="case" data-group={groupOf(project)}>
     <div class="wrap">
       <a class="back-link" href={`/#page-${project.slug}`}><span aria-hidden="true">←</span> Back to {project.name} in the workbook</a>
       <header class="case-header">
@@ -42,15 +45,13 @@ const mixed = wideShots.length > 0 && tallShots.length > 0;
         <h1>{project.name}</h1>
         <p class="case-deck">{project.summary}</p>
         <dl class="case-meta">
-          <div><dt>Context</dt><dd>{frontmatter.context}</dd></div>
-          <div><dt>Built with</dt><dd>{project.stack}</dd></div>
-          {project.link && <div><dt>Live</dt><dd><a class="text-link" href={project.link} target="_blank" rel="noopener noreferrer">{project.link.replace('https://', '')} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></dd></div>}
+          <div><dt><Icon name="bi-info-circle" />Context</dt><dd>{frontmatter.context}</dd></div>
+          <div class="meta-stack"><dt><Icon name="bi-tools" />Built with</dt><dd><StackChips stack={project.stack} /></dd></div>
+          {project.link && <div><dt><Icon name="bi-globe2" />Live</dt><dd><a class="text-link" href={project.link} target="_blank" rel="noopener noreferrer">{project.link.replace('https://', '')} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></dd></div>}
         </dl>
       </header>
 
-      <section class="glance" aria-label="At a glance">
-        {glance.map(([label, text]) => <div><h2 class="label">{label}</h2><p>{text}</p></div>)}
-      </section>
+      <Glance items={glance} />
 
       {project.kind === 'ERP system' && <p class="more-link"><a class="text-link" href="/work/winwin/">More ERP work at WinWin <span aria-hidden="true">→</span></a></p>}
 

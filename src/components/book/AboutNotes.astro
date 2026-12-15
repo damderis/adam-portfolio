@@ -1,0 +1,22 @@
+---
+// The About notes page in the book; also the rooms' contact desk panel.
+import Icon from '../Icon.astro';
+import ToolkitGroup from './ToolkitGroup.astro';
+import { strengths, profiles } from '../../data/skills.js';
+---
+<div class="paper about-notes">
+  <p class="lede">I’m a full-stack dev in Johor, Malaysia. I like building the boring-looking systems that quietly keep a working day running, and the occasional product of my own.</p>
+  <p>At WinWin Food Industries that means delivery planning, driver tools and production workflows on Frappe and ERPNext. Outside work there’s Bokkeh and MomenLoka, plus DriveBoard and Little Things, two Android projects I mostly built for me.</p>
+  <p class="about-links"><a class="text-link" href="/work/winwin/">More from WinWin <span aria-hidden="true">→</span></a><a class="text-link" href="/how-i-work/">How I work with AI agents <span aria-hidden="true">→</span></a></p>
+  <div class="colophon">
+    <p class="label">Live products and profiles</p>
+    <ul class="icon-links">
+      {profiles.map(l => <li><a class="icon-link" href={l.href} target="_blank" rel="noopener noreferrer"><Icon name={l.icon} />{l.label}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
+    </ul>
+    <div class="toolkit strengths" aria-label="Beyond the code">
+      {strengths.map(group => <ToolkitGroup group={group} />)}
+    </div>
+    <a class="button-link resume-link" href="/Adam_Idris_Resume_2026.pdf" download><Icon name="bi-file-earmark-pdf" />Download resume <span class="resume-meta">PDF · 100 KB</span></a>
+  </div>
+  <span class="folio">About · Notes</span>
+</div>

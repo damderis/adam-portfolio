@@ -1,0 +1,22 @@
+---
+// A project's notes page in the book; also shown in the rooms' gallery panel.
+import StackChips from '../StackChips.astro';
+import { groupOf } from '../../data/projects.js';
+const { project: p } = Astro.props;
+const stamp = p.stamp.toLowerCase().replace(/ /g, '-');
+---
+<div class="paper project-notes" data-group={groupOf(p)}>
+  <p class="eyebrow">{p.number} / {p.kind}</p>
+  <span class="stamp stamp-phone" aria-hidden="true" data-stamp={stamp}>{p.stamp}</span>
+  <h2 id={`title-${p.slug}`} tabindex="-1">{p.name}</h2>
+  <p class="project-summary">{p.summary}</p>
+  <p class="annotation note-phone" aria-hidden="true">{p.note}</p>
+  <p class="project-detail">{p.detail}</p>
+  <div class="hard"><p class="label">The hard part</p><p>{p.hard}</p></div>
+  <div class="stack"><span class="label">Built with</span><StackChips stack={p.stack} /></div>
+  <div class="project-links">
+    <a class="button-link" href={`/work/${p.slug}/`}>Read the case study<span class="sr-only">: {p.name}</span> <span aria-hidden="true">→</span></a>
+    {p.link && <a class="text-link" href={p.link} target="_blank" rel="noopener noreferrer">{p.action} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>}
+  </div>
+  <span class="folio">{p.name} · {p.kind}</span>
+</div>

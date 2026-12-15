@@ -1,0 +1,117 @@
+#tour, #scene { position: fixed; inset: 0; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  #tour::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: var(--paper);
+    animation: arrive 400ms ease-out forwards;
+  }
+  @keyframes arrive { to { opacity: 0; } }
+}
+#scene { touch-action: none; cursor: grab; }
+#scene:active { cursor: grabbing; }
+.hud .theme-toggle { margin-left: 0; }
+#tour button { cursor: pointer; background: var(--paper); }
+#tour button:hover, #tour button[aria-current] { color: var(--paper); background: var(--ink); }
+.hud, #help, #read, #detail, #destinations {
+  position: absolute;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.hud {
+  top: 16px;
+  inset-inline: 20px;
+  display: flex;
+  align-items: center;
+  padding: 8px 18px;
+  gap: 20px;
+  border-radius: 12px;
+  z-index: 2;
+}
+#current { flex: 1; padding-left: 20px; border-left: 1px solid var(--line); color: var(--blue); font: 21px var(--display); }
+#destinations {
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(270px, 100%);
+  border-radius: 12px;
+  padding: 8px;
+  overflow: auto;
+  max-height: calc(100dvh - 104px);
+}
+#destinations button { display: block; width: 100%; text-align: left; padding: 10px 14px; border: none; border-radius: 6px; }
+#destinations [aria-current]::after { content: '✓'; float: right; }
+#help, #read { bottom: max(22px, env(safe-area-inset-bottom)); padding: 12px 18px; border-radius: 24px; }
+#help { left: 20px; font-size: 14px; pointer-events: none; }
+#read { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+#tour #read { background: var(--ink); color: var(--paper); }
+#tour #read:hover { background: var(--blue); }
+#detail {
+  top: 94px;
+  bottom: 16px;
+  right: 20px;
+  width: 380px;
+  padding: 18px 26px 32px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 14px;
+}
+/* Its own layer above the scrolling page content (screenshots and stamps make their own layers), with a solid fill. */
+#close { position: sticky; top: 0; z-index: 3; background: var(--paper); color: var(--ink); margin-left: auto; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; width: 44px; height: 44px; }
+#detail article { display: grid; gap: 16px; }
+#detail h2, .fallback h2 { font-size: 36px; }
+#detail h3 { font-size: 23px; color: var(--blue); }
+#detail a { width: fit-content; }
+#detail article > ul { margin: 0; padding-left: 22px; }
+#detail article > ul li + li { margin-top: 8px; }
+.fallback { margin: 5vh auto; max-width: 40rem; padding: 32px; background: var(--paper); }
+.fallback a { display: inline-block; padding-block: 8px; }
+@media (min-width: 700px) and (max-width: 860px) {
+  .hud { gap: 8px; padding-inline: 10px; }
+  #current { padding-left: 10px; font-size: 17px; }
+}
+@media (max-width: 699px) {
+  /* Two rows: wordmark and room name, then every control as a round icon button. */
+  .hud { top: 8px; inset-inline: 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 10px; padding: 6px 8px 8px; }
+  .hud .wordmark { font-size: clamp(17px, 5vw, 22px); }
+  #current { padding: 0; border: none; font-size: 16px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hud-tools { display: flex; grid-column: 1 / -1; justify-content: space-between; gap: 4px; }
+  /* The socials and music buttons space out with the rest, not as one clump. */
+  #tour .hud .stage-tools { display: contents; }
+  #choose, .hud .exit-link { width: 44px; height: 44px; padding: 0; justify-content: center; border: 1px solid var(--line); border-radius: 50%; }
+  .hud-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #destinations { max-height: calc(100dvh - 130px); }
+  #help { inset-inline: 12px; text-align: center; }
+  #detail { inset: auto 0 0; width: 100%; max-height: 58dvh; border-radius: 18px 18px 0 0; padding: 10px 22px max(28px, env(safe-area-inset-bottom)); }
+}
+
+/* Book pages inside the panel: the same markup as the book, sized for a 560 px column. */
+@media (min-width: 700px) { #detail { width: min(560px, calc(100vw - 40px)); } }
+#detail article { gap: 0; }
+#detail .paper { padding: 0; border: 0; background: none; }
+#detail .paper + .paper { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+#detail .intro-leaf h2, #detail .project-notes h2 { margin: 8px 0 12px; font-size: 40px; line-height: 1.05; }
+#detail .project-notes .eyebrow { padding-right: 0; }
+#detail .project-art { gap: 14px; }
+#detail .project-art .stamp { display: inline-block; align-self: flex-end; }
+#detail .project-art .annotation { display: block; }
+#detail .stamp-phone, #detail .note-phone { display: none; }
+#detail .panel-journey { padding: 22px 24px; border-radius: 12px; }
+#detail .about-notes > p + p { margin-top: 14px; }
+@media (max-width: 699px) {
+  #detail { max-height: 78dvh; }
+  #detail .intro-leaf h2, #detail .project-notes h2 { font-size: 34px; }
+}
+#detail .panel-related { margin-top: 22px; }
+#detail .panel-related ul { margin: 8px 0 6px; padding: 0; list-style: none; }
+#detail .panel-related li { display: grid; padding: 8px 0; border-bottom: 1px solid var(--line); }
+#detail .panel-related li span:last-child { color: var(--muted); font-size: 15px; }
+
+/* On wider screens the HUD controls sit in the bar's own row, as before. */
+@media (min-width: 700px) { .hud-tools { display: contents; } }
+
+/* Leaving the rooms: the page fades to paper before the homepage opens. */
+.leave-fade { position: fixed; inset: 0; z-index: 50; background: var(--paper); opacity: 0; pointer-events: none; }

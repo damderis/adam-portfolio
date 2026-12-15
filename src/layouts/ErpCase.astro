@@ -1,6 +1,9 @@
 ---
 import Base from './Base.astro';
 import FlowDiagram from '../components/FlowDiagram.astro';
+import Glance from '../components/Glance.astro';
+import Icon from '../components/Icon.astro';
+import StackChips from '../components/StackChips.astro';
 import { groups } from '../data/winwin.js';
 const { frontmatter: f } = Astro.props;
 // Previous/next run through every ERP case study in the order of the WinWin page.
@@ -11,7 +14,7 @@ const next = order[(i + 1) % order.length];
 const glance = [['Problem', f.problem], ['My part', f.role], ['The hard part', f.hard]];
 ---
 <Base title={`${f.title} — Adam Idris`} description={f.deck}>
-  <article class="case">
+  <article class="case" data-group="erp">
     <div class="wrap">
       <a class="back-link" href="/work/winwin/"><span aria-hidden="true">←</span> More from WinWin</a>
       <header class="case-header">
@@ -19,14 +22,12 @@ const glance = [['Problem', f.problem], ['My part', f.role], ['The hard part', f
         <h1>{f.title}</h1>
         <p class="case-deck">{f.deck}</p>
         <dl class="case-meta">
-          <div><dt>Context</dt><dd>WinWin Food Industries Sdn Bhd, 2026</dd></div>
-          <div><dt>Built with</dt><dd>{f.stack}</dd></div>
+          <div><dt><Icon name="bi-info-circle" />Context</dt><dd>WinWin Food Industries Sdn Bhd, 2026</dd></div>
+          <div class="meta-stack"><dt><Icon name="bi-tools" />Built with</dt><dd><StackChips stack={f.stack} /></dd></div>
         </dl>
       </header>
 
-      <section class="glance" aria-label="At a glance">
-        {glance.map(([label, text]) => <div><h2 class="label">{label}</h2><p>{text}</p></div>)}
-      </section>
+      <Glance items={glance} />
 
       {f.flow && <div class="case-flow"><FlowDiagram steps={f.flow} /></div>}
 

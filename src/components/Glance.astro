@@ -1,0 +1,10 @@
+---
+// The "at a glance" row on case studies and the How I work page: each heading gets its icon.
+import Icon from './Icon.astro';
+const { items } = Astro.props;
+const icons = { problem: 'bi-bullseye', 'my part': 'bi-person-gear', 'the hard part': 'bi-lightning-charge' };
+const iconFor = label => icons[label.toLowerCase().replace(/^the problem$/, 'problem')];
+---
+<section class="glance" aria-label="At a glance">
+  {items.map(([label, text]) => <div><h2 class="label">{iconFor(label) && <Icon name={iconFor(label)} />}{label}</h2><p>{text}</p></div>)}
+</section>

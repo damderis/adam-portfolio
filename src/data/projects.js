@@ -98,3 +98,14 @@ export const projects = [
     note: 'your day, cut out and stuck on paper',
   },
 ].map((project, i) => ({ ...project, number: String(i + 1).padStart(2, '0') }));
+
+// Kind of work: the contents groups, and the colour and icon each project carries across the site.
+// Colours reuse the stamp palette: own products red (Live), day job blue, freelance amber, personal green.
+export const groups = {
+  own: { title: 'My own products', icon: 'bi-rocket-takeoff' },
+  erp: { title: 'Day job at WinWin', icon: 'bi-briefcase' },
+  freelance: { title: 'Freelance gigs', icon: 'bi-laptop' },
+  fun: { title: 'Just for fun', icon: 'bi-controller' },
+};
+export const groupOf = p => p.kind.startsWith('Independent') ? 'own'
+  : p.kind === 'ERP system' ? 'erp' : p.kind.startsWith('Freelance') ? 'freelance' : 'fun';

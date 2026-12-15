@@ -1,0 +1,149 @@
+---
+import { getImage } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import StageTools from '../components/StageTools.astro';
+import IntroPage from '../components/book/IntroPage.astro';
+import ProjectNotes from '../components/book/ProjectNotes.astro';
+import ProjectArt from '../components/book/ProjectArt.astro';
+import ToolkitGroup from '../components/book/ToolkitGroup.astro';
+import AboutNotes from '../components/book/AboutNotes.astro';
+import JourneyItem from '../components/book/JourneyItem.astro';
+import { skills, strengths, profiles } from '../data/skills.js';
+import { credentials } from '../data/credentials.js';
+import { projects } from '../data/projects.js';
+import { shotsFor } from '../data/images.js';
+import { journey } from '../data/journey.js';
+import '../styles/global.css';
+import '../styles/rooms.css';
+
+const logos = import.meta.glob<ImageMetadata>('../assets/logos/*.png', { eager: true, import: 'default' });
+const picture = async (src: ImageMetadata) => (await getImage({ src, width: 640, format: 'webp' })).src;
+const timeline = await Promise.all(journey.map(async j => ({
+  title: j.what, kicker: j.when, summary: j.where, detail: j.note,
+  images: await Promise.all((j.logos ?? []).map(name => picture(logos[`../assets/logos/${name}.png`]))),
+  links: j.logos?.includes('winwin') ? [{ label: 'More from WinWin', href: '/work/winwin/' }] : [],
+})));
+const gallery = await Promise.all(projects.map(async p => {
+  const shots = shotsFor(p.slug);
+  const src = shots.desktop ?? shots.phones[0];
+  return {
+    title: p.name, kicker: p.kind, summary: p.summary, detail: p.detail, hard: p.hard, stack: p.stack,
+    stamp: p.stamp, images: src ? [await picture(src)] : [],
+    links: [{ label: 'Read the case study', href: `/work/${p.slug}/` },
+      ...(p.link ? [{ label: p.action, href: p.link }] : [])],
+  };
+}));
+const rooms = [
+  { id: 'lobby', name: 'Lobby', href: '/#work', exhibits: [{
+    title: 'Hi, I’m Adam. I build things.',
+    summary: 'By day I build ERP systems for a food manufacturer. On the side I run my own products and tinker with Android.',
+    facts: [
+      ['Building', 'Bokkeh and MomenLoka. Both mine.'],
+      ['Day job', 'Delivery and production systems at WinWin Food Industries'],
+      ['Toolkit', 'TypeScript · Vue · Python · Frappe / ERPNext · Convex · Android'],
+    ],
+  }] },
+  { id: 'skills', name: 'Skills workshop', href: '/#about', exhibits: [...skills, ...strengths].map(group => ({
+    title: group.area, items: group.items.map(([label]) => label),
+  })) },
+  { id: 'experience', name: 'Experience hall', href: '/#journey', exhibits: timeline.slice(2) },
+  { id: 'projects', name: 'Project gallery', href: '/#work', exhibits: gallery },
+  { id: 'education', name: 'Education & awards', href: '/#journey', exhibits: [
+    ...timeline.slice(0, 2), { title: 'Microsoft certifications', kicker: '2025', items: credentials },
+  ] },
+  { id: 'contact', name: 'Contact', href: '/#about', exhibits: [
+    { title: 'Live products and profiles', links: [...profiles, { label: 'Download resume', href: '/Adam_Idris_Resume_2026.pdf' }] },
+    { title: 'How I work with AI agents', links: [{ label: 'How I work with AI agents', href: '/how-i-work/' }] },
+    { title: 'Exit', go: '/', links: [{ label: 'Exit', href: '/' }] },
+  ] },
+];
+// Exhibits that have a page in the book show that same page in their panel (see the templates below).
+const bookPages = { lobby: 1, skills: skills.length + strengths.length, experience: 4, projects: projects.length, education: 2, contact: 1 };
+for (const room of rooms) room.exhibits.slice(0, bookPages[room.id]).forEach((exhibit, i) => { exhibit.page = `${room.id}-${i}`; });
+// Case studies that belong to a job, listed under its alcove: WinWin's ERP work, and the freelance projects.
+const relatedTo = entry => entry.logos?.includes('winwin') ? projects.filter(p => p.kind === 'ERP system')
+  : entry.logos?.includes('aifiqh') ? projects.filter(p => p.kind.startsWith('Freelance')) : [];
+const fallback = [...rooms, ...projects.map(p => ({ name: p.name, href: `/work/${p.slug}/` }))];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adam Idris, portfolio in 3D</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      let theme;
+      try { theme = localStorage.getItem('theme'); } catch {}
+      document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
+        ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    </script>
+  </head>
+  <body>
+    <main id="main">
+      <h1 class="sr-only">Adam Idris, portfolio in 3D</h1>
+      <div id="tour" hidden>
+        <canvas id="scene" tabindex="-1" aria-label="Walk with WASD or arrows, drag to look around, press E to read"></canvas>
+        <header class="hud">
+          <a class="wordmark" href="/">Adam Idris<span>.</span></a>
+          <span id="current" role="status" aria-live="polite"></span>
+          <div class="hud-tools">
+            <button class="button-link" id="choose" aria-expanded="false" aria-controls="destinations"><Icon name="bi-list-ul" /><span class="hud-label">Rooms</span></button>
+            <nav id="destinations" aria-label="Rooms" hidden>
+              {rooms.map(r => <button data-room={r.id}>{r.name}</button>)}
+            </nav>
+            <a class="text-link exit-link" href="/"><Icon name="bi-box-arrow-left" /><span class="hud-label">Exit</span></a>
+            <StageTools />
+            <button class="theme-toggle" aria-label="Dark mode" aria-pressed="false">
+              <span class="theme-icon theme-icon-moon"><Icon name="bi-moon-stars" /></span>
+              <span class="theme-icon theme-icon-sun"><Icon name="bi-sun" /></span>
+            </button>
+          </div>
+        </header>
+        <p id="help">WASD or arrows to walk · click the floor · E to read</p>
+        <button id="read" class="button-link" hidden>Press E or tap to read</button>
+        <aside id="detail" aria-labelledby="exhibit-title" hidden>
+          <button id="close" aria-label="Close panel"><Icon name="bi-x-lg" /></button>
+          <article></article>
+        </aside>
+      </div>
+      <section class="fallback" id="fallback" hidden>
+        <h2>This browser can't show the 3D rooms</h2>
+        <a href="/">Classic view</a>
+        <ul>{fallback.map(r => <li><a href={r.href}>{r.name}</a></li>)}</ul>
+      </section>
+      <noscript>
+        <section class="fallback">
+          <h2>This browser can't show the 3D rooms</h2>
+          <a href="/">Classic view</a>
+          <ul>{fallback.map(r => <li><a href={r.href}>{r.name}</a></li>)}</ul>
+        </section>
+      </noscript>
+    </main>
+    <template id="page-lobby-0"><IntroPage heading="h2" /></template>
+    {[...skills, ...strengths].map((group, i) => (
+      <template id={`page-skills-${i}`}><div class="toolkit"><h2 class="sr-only">{group.area}</h2><ToolkitGroup group={group} /></div></template>
+    ))}
+    {journey.slice(2).map((entry, i) => (
+      <template id={`page-experience-${i}`}>
+        <div class="back-cover panel-journey"><h2 class="sr-only">{entry.what}</h2><ol class="timeline"><JourneyItem entry={entry} /></ol></div>
+        {relatedTo(entry).length > 0 && (
+          <div class="panel-related">
+            <p class="label">Case studies from this role</p>
+            <ul>{relatedTo(entry).map(p => <li><a class="text-link" href={`/work/${p.slug}/`}>{p.name} <span aria-hidden="true">→</span></a><span>{p.summary}</span></li>)}</ul>
+            {entry.logos?.includes('winwin') && <a class="text-link" href="/work/winwin/">More from WinWin <span aria-hidden="true">→</span></a>}
+          </div>
+        )}
+      </template>
+    ))}
+    {projects.map((project, i) => (
+      <template id={`page-projects-${i}`}><ProjectNotes project={project} /><ProjectArt project={project} /></template>
+    ))}
+    {journey.slice(0, 2).map((entry, i) => (
+      <template id={`page-education-${i}`}><div class="back-cover panel-journey"><h2 class="sr-only">{entry.what}</h2><ol class="timeline"><JourneyItem entry={entry} /></ol></div></template>
+    ))}
+    <template id="page-contact-0"><h2 class="sr-only">Live products and profiles</h2><AboutNotes /></template>
+    <script type="application/json" id="rooms-data" set:html={JSON.stringify(rooms).replaceAll('<', '\\u003c')} />
+    <script src="../scripts/rooms/main.ts"></script>
+  </body>
+</html>

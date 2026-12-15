@@ -1,0 +1,13 @@
+---
+// "Next.js · Convex · Cloudflare R2" as chips with each tool's logo in its brand colour.
+import Icon from './Icon.astro';
+import { stackIcons } from '../data/stack-icons.js';
+const { stack, small = false } = Astro.props;
+const tools = stack.split(/\s*·\s*/).filter(Boolean);
+---
+<ul class:list={['chips', 'stack-chips', { 'is-small': small }]}>
+  {tools.map(tool => {
+    const known = stackIcons[tool];
+    return <li class="chip">{known && <Icon name={known[0]} label={tool} color={known[1]} />}{tool}</li>;
+  })}
+</ul>

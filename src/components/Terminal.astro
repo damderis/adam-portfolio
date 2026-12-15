@@ -68,6 +68,7 @@ const data = {
       '  git log             my journey, as commits',
       '  docker ps           projects, as running containers',
       '  neofetch            system info, sort of',
+      '  rooms               explore in 3D',
       '  whoami, random, resume, theme [dark|light], clear, exit',
       '  sudo hire-me        you know you want to',
     ].join('\n')),
@@ -127,6 +128,7 @@ const data = {
     whoami: () => say('adam. full-stack dev. currently pointing myself at DevOps and AI agents.'),
     random: () => { const p = pick(); go(`/work/${p.slug}/`, `${p.name}. Good pick`); },
     resume: () => print(['Here you go: ', { text: 'Adam_Idris_Resume_2026.pdf', href: '/Adam_Idris_Resume_2026.pdf', download: true }]),
+    rooms: () => go('/rooms/', 'the 3D rooms'),
     theme: ([want]) => theme(want),
     sudo: args => {
       if (args.join(' ') !== 'hire-me') return say(`${args[0] ?? 'sudo'}: nice try. This incident will be reported.`);

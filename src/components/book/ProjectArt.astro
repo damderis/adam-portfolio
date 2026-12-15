@@ -1,0 +1,16 @@
+---
+// A project's picture page in the book (screenshots or flow diagram, stamp, scribble); also in the rooms' gallery panel.
+import FlowDiagram from '../FlowDiagram.astro';
+import Shots from '../Shots.astro';
+import { shotsFor } from '../../data/images.js';
+import { groupOf } from '../../data/projects.js';
+const { project: p } = Astro.props;
+const shots = shotsFor(p.slug);
+const hasShots = Boolean(shots.desktop || shots.phones.length);
+---
+<div class="paper project-art" data-group={groupOf(p)}>
+  <span class="stamp" data-stamp={p.stamp.toLowerCase().replace(/ /g, '-')}>{p.stamp}</span>
+  {hasShots ? <Shots project={{ shots: {}, ...p }} /> : <FlowDiagram steps={p.flow} />}
+  <p class="annotation">{p.note}</p>
+  <span class="folio">{p.name} · Details</span>
+</div>

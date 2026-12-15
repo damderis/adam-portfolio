@@ -667,3 +667,61 @@ button { font: inherit; color: inherit; }
 
 /* Two links under the About notes, stacked. */
 .about-links { display: flex; flex-wrap: wrap; gap: 0 22px; }
+
+/* ---------- Colour by kind of work ----------
+   Elements carry data-group (own, erp, freelance, fun); --accent reuses the stamp palette, which both themes
+   already define: own products red, day job blue, freelance amber, personal green. */
+[data-group="own"] { --accent: var(--stamp); }
+[data-group="erp"] { --accent: var(--blue); }
+[data-group="freelance"] { --accent: var(--amber); }
+[data-group="fun"] { --accent: var(--green); }
+
+/* Icons beside small-caps labels. */
+.label .icon, .facts dt .icon, .case-meta dt .icon, .contents-group-title .icon { width: 14px; height: 14px; flex: none; }
+.facts dt, .case-meta dt, .glance .label, .contents-group-title { display: flex; align-items: center; gap: 7px; }
+.facts dt .icon, .case-meta dt .icon, .glance .label .icon { color: var(--accent, var(--blue)); }
+
+/* Contents: each group in its colour. */
+.contents-group-title { color: var(--accent, var(--blue)); }
+.contents-group[data-group] .contents-num { color: var(--accent); }
+.contents-group[data-group] .contents-link:hover .contents-name { color: var(--accent); }
+
+/* Project pages, in the book and in the rooms' panels. */
+.project-notes[data-group] .eyebrow, .case[data-group] .case-header .eyebrow { color: var(--accent); }
+[data-group] .flow-num { border-color: var(--accent); color: var(--accent); }
+[data-group] .flow li:not(:last-child)::before { background: var(--accent); }
+.stack { display: grid; gap: 8px; }
+.stack .label { margin-right: 0; }
+.facts .stack-chips { padding-top: 2px; }
+
+/* Stack chips: the toolkit chip, slightly smaller on cards. */
+.stack-chips.is-small .chip { padding: 2px 8px 2px 6px; font-size: 12px; }
+.stack-chips.is-small .chip .icon { width: 13px; height: 13px; }
+.case-meta .meta-stack { max-width: 36rem; }
+.case-meta dd .stack-chips { margin-top: 2px; }
+
+/* More from WinWin: each area with its icon and colour. */
+.work-group > h2 { display: flex; align-items: center; gap: 14px; border-bottom-color: var(--accent, var(--ink)); }
+.work-group > h2 .icon { width: .8em; height: .8em; flex: none; color: var(--accent, var(--blue)); }
+.work-card .stack-chips { margin-top: 12px; }
+.work-card h3 { transition: color .2s; }
+.work-group[data-group] .work-card:hover h3 { color: var(--accent); }
+
+/* How I work: check marks on the rules, GitHub marks on the credits. */
+.case-content ul.icon-list { padding-left: 0; list-style: none; }
+.icon-list li { position: relative; padding-left: 30px; }
+.icon-list.checks li::before { content: ''; position: absolute; left: 0; top: .3em; width: 18px; height: 18px; background: var(--green); -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+.icon-list.credits li > .icon { position: absolute; left: 0; top: .3em; width: 18px; height: 18px; color: var(--ink); }
+:root { --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8a5.5 5.5 0 0 1 8.25-4.764.5.5 0 0 0 .5-.866A6.5 6.5 0 1 0 14.5 8a.5.5 0 0 0-1 0 5.5 5.5 0 1 1-11 0'/%3E%3Cpath d='M15.354 3.354a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0z'/%3E%3C/svg%3E"); }
+
+/* Browser surfaces in the palette. */
+::selection { background: color-mix(in srgb, var(--blue) 24%, transparent); }
+html { scrollbar-color: color-mix(in srgb, var(--muted) 50%, transparent) transparent; }
+input, textarea { caret-color: var(--blue); }
+
+/* Facts: labels align with the first line of their text; on narrow phones each label sits above it,
+   so the toolkit chips get the full width. */
+.facts dt { align-self: start; }
+@media (max-width: 480px) {
+  .facts div { grid-template-columns: 1fr; gap: 4px; }
+}

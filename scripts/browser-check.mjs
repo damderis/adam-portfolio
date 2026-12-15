@@ -50,7 +50,7 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(origin + '/');
+    await page.goto(origin + '/?no-intro');
     const label = `${width}x${height}`;
     if (width >= 1001) assert.equal(await page.locator('.book.is-closed').count(), 1, `${label}: first visit shows the cover`);
     await loadAll(page);
@@ -130,7 +130,7 @@ try {
   }
 
   const reduced = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
-  const page = await reduced.newPage(); await page.goto(origin + '/');
+  const page = await reduced.newPage(); await page.goto(origin + '/?no-intro');
   assert.ok(await page.locator('.book-sheet').evaluateAll(sheets => sheets.every(s => parseFloat(getComputedStyle(s).transitionDuration) === 0)));
   await page.getByRole('button', { name: /^Next/ }).click();
   assert.match(page.url(), /#page-bokkeh$/);
@@ -138,7 +138,7 @@ try {
   await reduced.close();
 
   const fallback = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
-  const plain = await fallback.newPage(); await plain.goto(origin + '/');
+  const plain = await fallback.newPage(); await plain.goto(origin + '/?no-intro');
   assert.equal(await plain.locator('.spread:visible').count(), SPREADS);
   assert.equal(await plain.locator('.book-controls:visible, .book-tabs:visible').count(), 0);
   assert.ok(await plain.locator('.contents a[href^="/work/"]').count() >= slugs.length);

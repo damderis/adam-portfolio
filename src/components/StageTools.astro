@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+import { profiles } from '../data/skills.js';
+const socials = profiles.filter(p => p.label === 'GitHub' || p.label === 'LinkedIn');
+---
+<div class="stage-tools">
+  {socials.map(({ label, href, icon }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+      <Icon name={icon} />
+    </a>
+  ))}
+  <button type="button" class="music-toggle" aria-label="Music" aria-pressed="false" title="Music off">
+    <span class="off"><Icon name="bi-music-note-beamed" /></span>
+    <span class="on"><Icon name="bi-volume-up" /></span>
+  </button>
+</div>
+
+<style>
+  .stage-tools { display: flex; gap: 6px; }
+  .stage-tools :is(a, button) {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .stage-tools :is(a, button):hover { color: var(--blue); border-color: var(--blue); }
+  .stage-tools :global(.icon) { width: 18px; height: 18px; }
+  span { display: grid; }
+  [aria-pressed="false"] .on, [aria-pressed="true"] .off { display: none; }
+</style>

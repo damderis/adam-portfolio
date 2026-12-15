@@ -2,6 +2,9 @@
 import Base from '../layouts/Base.astro';
 import FlowDiagram from '../components/FlowDiagram.astro';
 import Replay from '../components/Replay.astro';
+import Glance from '../components/Glance.astro';
+import Icon from '../components/Icon.astro';
+import StackChips from '../components/StackChips.astro';
 
 const loop = [
   { title: 'Plan', note: 'Claude reads the code and writes the plan: files to touch, the change, how to check it.' },
@@ -36,15 +39,13 @@ const credits = [
         <h1>How I work with AI agents</h1>
         <p class="case-deck">Agents write a lot of my code. I decide what gets built, check what comes back, and own what ships.</p>
         <dl class="case-meta">
-          <div><dt>Used for</dt><dd>My day job, freelance work and side projects</dd></div>
-          <div><dt>Built on</dt><dd>Claude Code · Codex · open-source skills</dd></div>
-          <div><dt>Proof</dt><dd><a class="text-link" href="https://github.com/damderis/adam-portfolio" target="_blank" rel="noopener noreferrer">This site's repo <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></dd></div>
+          <div><dt><Icon name="bi-briefcase" />Used for</dt><dd>My day job, freelance work and side projects</dd></div>
+          <div class="meta-stack"><dt><Icon name="bi-tools" />Built on</dt><dd><StackChips stack="Claude Code · Codex · open-source skills" /></dd></div>
+          <div><dt><Icon name="bi-github" />Proof</dt><dd><a class="text-link" href="https://github.com/damderis/adam-portfolio" target="_blank" rel="noopener noreferrer">This site's repo <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></dd></div>
         </dl>
       </header>
 
-      <section class="glance" aria-label="At a glance">
-        {glance.map(([label, text]) => <div><h2 class="label">{label}</h2><p>{text}</p></div>)}
-      </section>
+      <Glance items={glance} />
 
       <div class="case-flow"><FlowDiagram steps={loop} /></div>
 
@@ -68,7 +69,7 @@ const credits = [
           </ul>
 
           <h2>The rules I wrote</h2>
-          <ul>
+          <ul class="icon-list checks">
             <li>Nothing is committed, pushed, deployed or published unless I say so.</li>
             <li>Anything outward-facing gets confirmed first, every time. A yes for one thing doesn't carry over to the next.</li>
             <li>Private details stay out of requests to outside services: names, emails, company hosts.</li>
@@ -87,9 +88,9 @@ const credits = [
 
           <h2>Built on other people's work</h2>
           <p>I didn't write this setup from scratch, and I'd be suspicious of anyone who says they did. These are the open-source pieces I use, picked and tuned for how I work:</p>
-          <ul>
+          <ul class="icon-list credits">
             {credits.map(([name, href, by, what]) => (
-              <li><a class="text-link" href={href} target="_blank" rel="noopener noreferrer">{name}<span class="sr-only"> (opens in a new tab)</span></a> by {by}: {what}.</li>
+              <li><Icon name="bi-github" /><a class="text-link" href={href} target="_blank" rel="noopener noreferrer">{name}<span class="sr-only"> (opens in a new tab)</span></a> by {by}: {what}.</li>
             ))}
           </ul>
           <p>What's mine is the wiring: the split of roles, the rules above, the notes the agent keeps, and the checks each project carries.</p>
